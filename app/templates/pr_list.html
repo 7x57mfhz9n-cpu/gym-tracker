@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}PR Main Lift{% endblock %}
+{% block content %}
+<h1>PR Main Lift</h1>
+<p class="muted">Test ogni 4-6 settimane su carico + ripetizioni per i 5 main lift.</p>
+
+<a class="btn btn-primary btn-block" href="/pr/new">+ Registra un PR</a>
+
+{% for code, label in main_lifts %}
+<section class="card">
+  <h2>{{ label }}</h2>
+  {% set tests = by_lift.get(code, []) %}
+  {% if tests %}
+  <ul class="pr-history">
+    {% for t in tests %}
+    <li>
+      <a href="/pr/{{ t.id }}/edit">
+        <strong>{{ t.date.strftime('%d/%m/%Y') }}</strong> —
+        {% if t.load_kg is not none %}{{ t.load_kg }} kg{% endif %}
+        {% if t.reps is not none %} x {{ t.reps }} rip{% endif %}
+      </a>
+      {% if t.notes %}<p class="muted small">{{ t.notes }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nessun test registrato ancora.</p>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

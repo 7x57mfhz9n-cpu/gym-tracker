@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifica' if mode == 'edit' else 'Nuovo' }} PR{% endblock %}
+{% block content %}
+<h1>{{ 'Modifica PR' if mode == 'edit' else 'Nuovo PR' }}</h1>
+
+<form method="post" action="{{ '/pr/' ~ pr.id ~ '/edit' if mode == 'edit' else '/pr/new' }}" class="card">
+  <label>Data
+    <input type="date" name="date" value="{{ today }}" required>
+  </label>
+  <label>Main lift
+    <select name="lift" required>
+      {% for code, label in main_lifts %}
+      <option value="{{ code }}" {% if pr and pr.lift == code %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="row-2">
+    <label>Kg (per trazioni: kg aggiunti, negativo se assistite)
+      <input type="number" step="0.5" name="load_kg" value="{{ pr.load_kg if pr and pr.load_kg is not none else '' }}">
+    </label>
+    <label>Ripetizioni
+      <input type="number" step="1" name="reps" value="{{ pr.reps if pr and pr.reps is not none else '' }}">
+    </label>
+  </div>
+  <label>Note
+    <textarea name="notes" rows="2">{{ pr.notes if pr and pr.notes else '' }}</textarea>
+  </label>
+  <button type="submit" class="btn btn-primary btn-block">Salva PR</button>
+</form>
+
+{% if mode == 'edit' %}
+<form action="/pr/{{ pr.id }}/delete" method="post" onsubmit="return confirm('Eliminare questo PR?');">
+  <button type="submit" class="link-btn danger">Elimina questo PR</button>
+</form>
+{% endif %}
+{% endblock %}

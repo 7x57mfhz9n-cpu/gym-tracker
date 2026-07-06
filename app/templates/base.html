@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Gym Tracker{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">💪 Gym Tracker</a>
+  <nav class="topnav">
+    <a href="/sessions">Log</a>
+    <a href="/pr">PR</a>
+    <a href="/insights">Analisi</a>
+    <form action="/logout" method="post" class="inline-form">
+      <button type="submit" class="link-btn">Esci</button>
+    </form>
+  </nav>
+</header>
+<main class="container">
+  {% block content %}{% endblock %}
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

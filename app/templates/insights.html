@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Analisi &amp; segnali{% endblock %}
+{% block content %}
+<h1>Analisi &amp; segnali</h1>
+
+{% if not data.has_data %}
+<p class="muted">Registra qualche sessione per iniziare a vedere i segnali.</p>
+{% else %}
+
+<section class="card">
+  <h2>⬆️ Pronto per aumentare il carico</h2>
+  {% if data.progression %}
+  <ul class="insight-list">
+    {% for p in data.progression %}
+    <li><strong>{{ p.name }}</strong> <span class="muted">({{ p.category }})</span><br>{{ p.message }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nessun esercizio pronto per un aumento al momento.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>⚠️ Possibili stalli</h2>
+  {% if data.stallo %}
+  <ul class="insight-list">
+    {% for s in data.stallo %}
+    <li><strong>{{ s.name }}</strong> <span class="muted">({{ s.category }})</span><br>{{ s.message }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nessuno stallo rilevato sui main lift.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>🔁 Cambio scheda</h2>
+  <p>Settimane effettive di questo blocco (&ge;3 sessioni/settimana): <strong>{{ data.cambio_scheda.effective_weeks }}</strong></p>
+  {% if data.cambio_scheda.message %}
+  <p class="alert-box">{{ data.cambio_scheda.message }}</p>
+  {% else %}
+  <p class="muted">Ancora nella finestra normale (obiettivo: ogni 6-8 settimane effettive).</p>
+  {% endif %}
+  <form action="/insights/new-cycle" method="post" onsubmit="return confirm('Segnare oggi come inizio di un nuovo blocco/scheda?');">
+    <button type="submit" class="btn btn-secondary">Ho cambiato scheda oggi</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>🚨 Dolore ginocchia / cervicale</h2>
+  {% if data.pain_alerts %}
+  <ul class="insight-list">
+    {% for a in data.pain_alerts %}
+    <li class="alert-box">{{ a.message }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nessun trend preoccupante rilevato al momento.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>😴 Sonno vs performance sui main lift</h2>
+  <table class="sets-table">
+    <thead><tr><th>Sonno</th><th>Sessioni</th><th>% target raggiunto</th><th>RIR medio</th></tr></thead>
+    <tbody>
+      {% for row in data.sleep_performance %}
+      <tr>
+        <td>{{ row.label }}</td>
+        <td>{{ row.sessions }}</td>
+        <td>{{ row.pct_hit_target ~ '%' if row.pct_hit_target is not none else '-' }}</td>
+        <td>{{ row.avg_rir if row.avg_rir is not none else '-' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted small">Utile per capire se sotto una certa soglia di sonno i main lift calano rispetto agli accessori.</p>
+</section>
+
+{% endif %}
+{% endblock %}

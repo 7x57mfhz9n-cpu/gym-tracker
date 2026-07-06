@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifica' if mode == 'edit' else 'Nuova' }} sessione{% endblock %}
+{% block content %}
+<h1>{{ CATEGORY_LABELS[category] }}</h1>
+
+<form method="post" action="{{ '/sessions/' ~ session_obj.id ~ '/edit' if mode == 'edit' else '/sessions/new' }}" id="session-form">
+  <input type="hidden" name="category" value="{{ category }}">
+
+  <section class="card">
+    <h2>Dati sessione</h2>
+    <label>Data
+      <input type="date" name="date" value="{{ today }}" required>
+    </label>
+    <div class="row-3">
+      <label>Ore di sonno
+        <input type="number" step="0.5" min="0" max="14" name="sleep_hours" value="{{ session_obj.sleep_hours if session_obj and session_obj.sleep_hours is not none else '' }}">
+      </label>
+      <label>Dolore ginocchia (0-10)
+        <input type="number" step="1" min="0" max="10" name="knee_pain" value="{{ session_obj.knee_pain if session_obj and session_obj.knee_pain is not none else '' }}">
+      </label>
+      <label>Dolore cervicale (0-10)
+        <input type="number" step="1" min="0" max="10" name="neck_pain" value="{{ session_obj.neck_pain if session_obj and session_obj.neck_pain is not none else '' }}">
+      </label>
+    </div>
+    <label>Note
+      <textarea name="notes" rows="2">{{ session_obj.notes if session_obj and session_obj.notes else '' }}</textarea>
+    </label>
+  </section>
+
+  <section class="card">
+    <h2>Esercizi</h2>
+    <p class="muted">Lascia vuoti gli esercizi che non hai fatto. Ogni riga = una serie.</p>
+    <div id="exercise-blocks">
+      {% for b in blocks %}
+      <div class="exercise-block" data-index="{{ b.index }}">
+        <div class="exercise-block-head">
+          <select name="entries-{{ b.index }}-exercise_id" class="exercise-select" onchange="toggleCustomName(this)">
+            <option value="">-- nessuno --</option>
+            {% for opt_ex_id, opt_ex_name in exercise_options %}
+            <option value="{{ opt_ex_id }}" {% if b.exercise_id == opt_ex_id %}selected{% endif %}>{{ opt_ex_name }}</option>
+            {% endfor %}
+            <option value="custom" {% if b.is_custom %}selected{% endif %}>Personalizzato / altro...</option>
+          </select>
+          <button type="button" class="link-btn remove-block-btn" onclick="removeBlock(this)">rimuovi</button>
+        </div>
+        <input type="text" name="entries-{{ b.index }}-custom_name" placeholder="Nome esercizio"
+               class="custom-name-input" value="{{ b.custom_name }}"
+               style="display:{{ 'block' if b.is_custom else 'none' }}">
+        {% if b.meta %}<p class="exercise-meta">{{ b.meta }}{% if b.rep_hint %} (target: {{ b.rep_hint }}){% endif %}</p>{% endif %}
+        <table class="sets-table">
+          <thead><tr><th>Serie</th><th>Rip</th><th>Kg</th><th>RIR</th><th></th></tr></thead>
+          <tbody class="sets-body">
+            {% for s in b.sets %}
+            <tr data-set-index="{{ s.index }}">
+              <td class="set-num">{{ s.index + 1 }}</td>
+              <td><input type="number" step="1" placeholder="{{ b.rep_hint }}" name="entries-{{ b.index }}-set-{{ s.index }}-reps" value="{{ s.reps }}"></td>
+              <td><input type="number" step="0.5" name="entries-{{ b.index }}-set-{{ s.index }}-load" value="{{ s.load_kg }}"></td>
+              <td><input type="number" step="1" min="0" max="5" name="entries-{{ b.index }}-set-{{ s.index }}-rir" value="{{ s.rir }}"></td>
+              <td><button type="button" class="link-btn" onclick="removeSetRow(this)">x</button></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <button type="button" class="btn btn-small" onclick="addSetRow(this)">+ serie</button>
+      </div>
+      {% endfor %}
+    </div>
+    <button type="button" class="btn btn-secondary btn-block" id="add-exercise-btn">+ aggiungi esercizio extra</button>
+  </section>
+
+  <button type="submit" class="btn btn-primary btn-block">Salva sessione</button>
+</form>
+
+<template id="exercise-block-template">
+  <div class="exercise-block" data-index="__EIDX__">
+    <div class="exercise-block-head">
+      <select name="entries-__EIDX__-exercise_id" class="exercise-select" onchange="toggleCustomName(this)">
+        <option value="">-- nessuno --</option>
+        {% for opt_ex_id, opt_ex_name in exercise_options %}
+        <option value="{{ opt_ex_id }}">{{ opt_ex_name }}</option>
+        {% endfor %}
+        <option value="custom" selected>Personalizzato / altro...</option>
+      </select>
+      <button type="button" class="link-btn remove-block-btn" onclick="removeBlock(this)">rimuovi</button>
+    </div>
+    <input type="text" name="entries-__EIDX__-custom_name" placeholder="Nome esercizio" class="custom-name-input" style="display:block">
+    <table class="sets-table">
+      <thead><tr><th>Serie</th><th>Rip</th><th>Kg</th><th>RIR</th><th></th></tr></thead>
+      <tbody class="sets-body">
+        <tr data-set-index="0">
+          <td class="set-num">1</td>
+          <td><input type="number" step="1" name="entries-__EIDX__-set-0-reps"></td>
+          <td><input type="number" step="0.5" name="entries-__EIDX__-set-0-load"></td>
+          <td><input type="number" step="1" min="0" max="5" name="entries-__EIDX__-set-0-rir"></td>
+          <td><button type="button" class="link-btn" onclick="removeSetRow(this)">x</button></td>
+        </tr>
+      </tbody>
+    </table>
+    <button type="button" class="btn btn-small" onclick="addSetRow(this)">+ serie</button>
+  </div>
+</template>
+
+<script>
+  window.NEXT_BLOCK_INDEX = {{ blocks|length }};
+</script>
+{% endblock %}

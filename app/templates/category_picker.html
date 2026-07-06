@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Scegli categoria{% endblock %}
+{% block content %}
+<h1>Che allenamento hai fatto?</h1>
+<div class="grid-buttons">
+  {% for code, label, sub in categories %}
+  <a class="btn btn-secondary" href="/sessions/new?category={{ code }}">
+    {{ label }}<br><small>{{ sub }}</small>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

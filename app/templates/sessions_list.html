@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Storico allenamenti{% endblock %}
+{% block content %}
+<h1>Storico allenamenti</h1>
+
+<div class="filter-row">
+  <a class="chip {% if not active_category %}chip-active{% endif %}" href="/sessions">Tutte</a>
+  {% for code, label, sub in categories %}
+  <a class="chip {% if active_category == code %}chip-active{% endif %}" href="/sessions?category={{ code }}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<a class="btn btn-primary btn-block" href="/sessions/new">+ Nuova sessione</a>
+
+{% if sessions %}
+<ul class="session-list">
+  {% for s in sessions %}
+  <li class="session-card">
+    <div class="session-card-head">
+      <a href="/sessions/{{ s.id }}/edit"><strong>{{ s.date.strftime('%d/%m/%Y') }}</strong> — {{ CATEGORY_SHORT_LABELS[s.category] }}</a>
+      <form action="/sessions/{{ s.id }}/delete" method="post" onsubmit="return confirm('Eliminare questa sessione?');" class="inline-form">
+        <button type="submit" class="link-btn danger">elimina</button>
+      </form>
+    </div>
+    <div class="session-card-meta">
+      {% if s.sleep_hours is not none %}<span>😴 {{ s.sleep_hours }}h</span>{% endif %}
+      {% if s.knee_pain is not none %}<span>🦵 {{ s.knee_pain }}/10</span>{% endif %}
+      {% if s.neck_pain is not none %}<span>🦴 {{ s.neck_pain }}/10</span>{% endif %}
+    </div>
+    {% if s.entries %}
+    <ul class="entry-list">
+      {% for e in s.entries %}
+      <li>{{ e.display_name }} — {{ e.sets|length }} serie
+        {% if e.top_load %}({{ e.top_load }} kg top){% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">Nessuna sessione trovata.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Gym Tracker{% endblock %}
+{% block content %}
+<h1>Ciao {{ user.username }}</h1>
+
+<section class="card">
+  <h2>Prossimo allenamento suggerito</h2>
+  <p class="muted">In base alla sequenza rotante Push/Pull/Legs</p>
+  <a class="btn btn-primary btn-block" href="/sessions/new?category={{ suggested }}">
+    Registra {{ CATEGORY_LABELS[suggested] }}
+  </a>
+</section>
+
+<section class="card">
+  <h2>Registra un'altra sessione</h2>
+  <div class="grid-buttons">
+    {% for code, label, sub in categories %}
+    <a class="btn btn-secondary" href="/sessions/new?category={{ code }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Sessioni recenti</h2>
+  {% if recent %}
+  <ul class="session-list">
+    {% for s in recent %}
+    <li>
+      <a href="/sessions/{{ s.id }}/edit">
+        <strong>{{ s.date.strftime('%d/%m/%Y') }}</strong> — {{ CATEGORY_SHORT_LABELS[s.category] }}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  <a href="/sessions">Vedi tutto lo storico &rarr;</a>
+  {% else %}
+  <p class="muted">Nessuna sessione registrata ancora.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Altro</h2>
+  <div class="grid-buttons">
+    <a class="btn btn-secondary" href="/pr">PR Main Lift</a>
+    <a class="btn btn-secondary" href="/insights">Analisi &amp; segnali</a>
+  </div>
+</section>
+{% endblock %}
